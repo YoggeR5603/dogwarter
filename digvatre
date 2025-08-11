@@ -1,0 +1,67 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+export default function GoldLiveSignalApp() {
+  const chartRef = useRef(null);
+  const [signals, setSignals] = useState([]);
+
+  // Load TradingView chart
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.async = true;
+    script.innerHTML = JSON.stringify({
+      symbol: "OANDA:XAUUSD",
+      interval: "60",
+      timezone: "Europe/Zagreb",
+      theme: "light",
+      style: "1",
+      locale: "en",
+      toolbar_bg: "#f1f3f6",
+      enable_publishing: false,
+      allow_symbol_change: true,
+      container_id: "tv-chart-xauusd"
+    });
+    chartRef.current.appendChild(script);
+  }, []);
+
+  // Simulate signals (Replace with real backend logic)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date().toLocaleTimeString();
+      const action = Math.random() > 0.5 ? 'BUY' : 'SELL';
+      const stopLoss = (Math.random() * (1900 - 1800) + 1800).toFixed(2);
+      const takeProfit = (Math.random() * (2000 - 1900) + 1900).toFixed(2);
+      setSignals(prev => [{ time: now, action, stopLoss, takeProfit }, ...prev]);
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="p-4">
+      <h1 className="text-2xl font-bold mb-4">Gold Live Signal App</h1>
+      <div ref={chartRef} className="h-96 mb-6" />
+
+      <h2 className="text-xl font-semibold mb-2">Live Trade Signals</h2>
+      <table className="w-full border-collapse border border-gray-300">
+        <thead>
+          <tr>
+            <th className="border border-gray-300 p-2">Time</th>
+            <th className="border border-gray-300 p-2">Action</th>
+            <th className="border border-gray-300 p-2">Stop Loss</th>
+            <th className="border border-gray-300 p-2">Take Profit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {signals.map((sig, idx) => (
+            <tr key={idx}>
+              <td className="border border-gray-300 p-2">{sig.time}</td>
+              <td className={`border p-2 ${sig.action === 'BUY' ? 'text-green-600' : 'text-red-600'}`}>{sig.action}</td>
+              <td className="border border-gray-300 p-2">{sig.stopLoss}</td>
+              <td className="border border-gray-300 p-2">{sig.takeProfit}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
